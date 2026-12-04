@@ -78,4 +78,4 @@ todolist/
 
 ## 👤 Autor
 
-Seu Nome — [GitHub](https://github.com/william-araujo456) · [LinkedIn](https://www.linkedin.com/in/williammattson/)
+William Mattson — [GitHub](https://github.com/william-araujo456) · [LinkedIn](https://www.linkedin.com/in/williammattson/)
