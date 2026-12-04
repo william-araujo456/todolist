@@ -15,14 +15,22 @@ type Tarefa = {
   concluida: boolean;
 };
 
+type Filtro = "todas" | "pendentes" | "concluidas";
+
 const CHAVE = "tarefas";
+
+const FILTROS: { valor: Filtro; rotulo: string }[] = [
+  { valor: "todas", rotulo: "Todas" },
+  { valor: "pendentes", rotulo: "Pendentes" },
+  { valor: "concluidas", rotulo: "Concluídas" },
+];
 
 export default function Home() {
   const [tarefas, setTarefas] = useState<Tarefa[]>([]);
   const [texto, setTexto] = useState("");
+  const [filtro, setFiltro] = useState<Filtro>("todas");
   const [carregado, setCarregado] = useState(false);
 
-  // 1) Ao abrir o app: carrega as tarefas salvas
   useEffect(() => {
     async function carregar() {
       try {
@@ -39,7 +47,6 @@ export default function Home() {
     carregar();
   }, []);
 
-  // 2) Sempre que as tarefas mudarem: salva
   useEffect(() => {
     if (!carregado) return;
 
@@ -74,9 +81,21 @@ export default function Home() {
     setTarefas(tarefas.filter((t) => t.id !== id));
   }
 
+  // Dados derivados: calculados a cada renderização, sem estado próprio
+  const pendentes = tarefas.filter((t) => !t.concluida).length;
+
+  const tarefasFiltradas = tarefas.filter((t) => {
+    if (filtro === "pendentes") return !t.concluida;
+    if (filtro === "concluidas") return t.concluida;
+    return true;
+  });
+
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>Minhas tarefas</Text>
+      <Text style={styles.contador}>
+        {pendentes === 1 ? "1 pendente" : `${pendentes} pendentes`}
+      </Text>
 
       <View style={styles.linha}>
         <TextInput
@@ -93,9 +112,34 @@ export default function Home() {
         </Pressable>
       </View>
 
+      <View style={styles.filtros}>
+        {FILTROS.map((f) => (
+          <Pressable
+            key={f.valor}
+            style={[
+              styles.filtroBotao,
+              filtro === f.valor && styles.filtroAtivo,
+            ]}
+            onPress={() => setFiltro(f.valor)}
+          >
+            <Text
+              style={[
+                styles.filtroTexto,
+                filtro === f.valor && styles.filtroTextoAtivo,
+              ]}
+            >
+              {f.rotulo}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
       <FlatList
-        data={tarefas}
+        data={tarefasFiltradas}
         keyExtractor={(item) => item.id}
+        ListEmptyComponent={
+          <Text style={styles.vazio}>Nenhuma tarefa por aqui 🎉</Text>
+        }
         renderItem={({ item }) => (
           <View style={styles.item}>
             <Pressable
@@ -130,8 +174,12 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: 28,
     fontWeight: "bold",
-    marginBottom: 16,
     color: "#111",
+  },
+  contador: {
+    fontSize: 14,
+    color: "#666",
+    marginBottom: 16,
   },
   linha: {
     flexDirection: "row",
@@ -159,6 +207,37 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 24,
     fontWeight: "600",
+  },
+  filtros: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 8,
+  },
+  filtroBotao: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    backgroundColor: "#fff",
+  },
+  filtroAtivo: {
+    backgroundColor: "#4f46e5",
+    borderColor: "#4f46e5",
+  },
+  filtroTexto: {
+    fontSize: 14,
+    color: "#333",
+  },
+  filtroTextoAtivo: {
+    color: "#fff",
+    fontWeight: "600",
+  },
+  vazio: {
+    textAlign: "center",
+    color: "#888",
+    marginTop: 32,
+    fontSize: 16,
   },
   item: {
     flexDirection: "row",
