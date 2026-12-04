@@ -13,8 +13,13 @@ export default function ItemTarefa({ tarefa, aoAlternar, aoRemover }: Props) {
       <Pressable
         style={styles.conteudo}
         onPress={() => aoAlternar(tarefa.id)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: tarefa.concluida }}
       >
-        <Text style={styles.check}>{tarefa.concluida ? "✅" : "⬜"}</Text>
+        <View style={[styles.checkbox, tarefa.concluida && styles.checkboxMarcado]}>
+          {tarefa.concluida && <Text style={styles.marca}>✓</Text>}
+        </View>
+
         <Text style={[styles.texto, tarefa.concluida && styles.concluida]}>
           {tarefa.texto}
         </Text>
@@ -39,10 +44,25 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
   },
-  check: {
-    fontSize: 20,
+  checkbox: {
+    width: 25,
+    height: 25,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: "#4f46e5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxMarcado: {
+    backgroundColor: "#4f46e5",
+  },
+  marca: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+    lineHeight: 18,
   },
   texto: {
     flex: 1,
